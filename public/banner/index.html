@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline' https://cdn.jsdelivr.net; font-src https://cdn.jsdelivr.net; img-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>부모님지원금 홈 배너·메뉴 버튼</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f4f6;color:#242424;font:15px/1.6 Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all}
+main{max-width:520px;margin:0 auto;padding:24px 20px 60px}h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:32px 0 10px}p{margin:0 0 10px;color:#5b616b}
+.home{background:#fff;border-radius:20px;padding:16px}
+.banner{display:block;border-radius:14px;overflow:hidden}.banner img{display:block;width:100%;height:auto}
+.menu{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
+.menu a,.menu span{display:grid;justify-items:center;gap:6px;font-size:13px;line-height:1.3;text-align:center;color:#242424;text-decoration:none}
+.menu img,.menu i{width:56px;height:56px;border-radius:16px}.menu i{background:#eceef1}
+code{display:block;margin:6px 0 14px;padding:12px;border-radius:10px;background:#fff;font-size:13px;overflow-wrap:anywhere;user-select:all}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden}td,th{padding:9px 12px;border-bottom:1px solid #eceef1;text-align:left;font-weight:400;vertical-align:top}th{width:96px;color:#5b616b}
+</style></head><body><main>
+<h1>홈 배너·메뉴 버튼</h1>
+<p>라이프캐치 앱 홈에 넣을 배너와 메뉴 버튼입니다. 아래는 홈 화면에 들어간 모습이고, 누르면 콘텐츠로 이동합니다.</p>
+
+<div class="home">
+<a class="banner" href="../?utm_source=app&amp;utm_medium=home_banner&amp;utm_campaign=parent_benefit"><img src="home-banner.webp" width="1412" height="388" alt="부모님 지원금, 우리 동네는 얼마? 사는 지역만 고르면 바로 나와요"></a>
+<div class="menu"><a href="../?utm_source=app&amp;utm_medium=home_menu&amp;utm_campaign=parent_benefit"><img src="menu-icon.svg" width="56" height="56" alt="">부모님<br>지원금</a><span><i></i>메뉴</span><span><i></i>메뉴</span><span><i></i>메뉴</span></div>
+</div>
+
+<h2>배너</h2>
+<table><tr><th>이미지</th><td>home-banner.webp (1412×388)</td></tr><tr><th>대체 문구</th><td>부모님 지원금, 우리 동네는 얼마? 사는 지역만 고르면 바로 나와요</td></tr></table>
+<p style="margin-top:12px">이미지 주소</p><code>https://mandarin-kim.github.io/parent-benefit/banner/home-banner.webp</code>
+<p>누르면 열 주소 (회원ID를 uid 에 넣습니다)</p><code>https://mandarin-kim.github.io/parent-benefit/?uid=회원ID&amp;utm_source=app&amp;utm_medium=home_banner&amp;utm_campaign=parent_benefit</code>
+
+<h2>메뉴 버튼</h2>
+<table><tr><th>아이콘</th><td>menu-icon.svg (정사각형, 크기 자유)</td></tr><tr><th>이름</th><td>부모님 지원금</td></tr></table>
+<p style="margin-top:12px">아이콘 주소</p><code>https://mandarin-kim.github.io/parent-benefit/banner/menu-icon.svg</code>
+<p>누르면 열 주소</p><code>https://mandarin-kim.github.io/parent-benefit/?uid=회원ID&amp;utm_source=app&amp;utm_medium=home_menu&amp;utm_campaign=parent_benefit</code>
+
+<p>배너와 메뉴는 utm_medium 값이 달라서, 어느 쪽으로 들어왔는지 구글 시트에서 구분됩니다.</p>
+</main></body></html>
