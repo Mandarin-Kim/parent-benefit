@@ -1,0 +1,32 @@
+# main 브랜치에 올리면 public 폴더만 GitHub Pages 로 배포합니다. (server, docs 는 배포되지 않음)
+name: Deploy to GitHub Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: 비밀값이 섞여 있지 않은지 확인
+        run: |
+          if grep -rEn "APP_HMAC_SECRET\s*[:=]\s*['\"][^'\"]+|TOKEN_SECRET\s*[:=]\s*['\"][^'\"]+|AKfycb[\w-]{20,}.*secret" public; then
+            echo "public 폴더에 비밀값으로 보이는 문자열이 있습니다." && exit 1
+          fi
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - id: deployment
+        uses: actions/deploy-pages@v4
