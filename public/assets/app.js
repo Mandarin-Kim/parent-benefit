@@ -204,7 +204,8 @@ ${share ? '<button class="sh" type="button" data-share>공유</button>' : "<span
       const p = P[S.reg];
       app.innerHTML = top(0, true) + `<main><div class="sum"><p class="small">${E(nm(p))}에 사시는 부모님께</p>
 <h1 tabindex="-1">준비된 지원금이<span class="n" id="n"></span></h1><p class="lead">하나도 신청하지 않았다면, 지금까지는 0원이었던 거예요.</p>
-<div class="yr"><label for="y">부모님이 태어난 해를 넣으면<br>지금 받을 수 있는 것부터 보여드려요</label><input class="box" id="y" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="예: 1950"><p class="tiny" id="yh"></p></div></div>
+<div class="yr"><label for="y">부모님은 몇 년생이세요?</label><p class="small">태어난 해를 넣으면 지금 받을 수 있는 지원금부터 골라 드려요.</p>
+<input class="box" id="y" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="예: 1950"><p class="yh" id="yh" aria-live="polite"></p></div></div>
 <div id="lists"></div>
 <div class="tell"><p>지원금은 시작이에요.</p><p class="small" style="margin-top:6px">부모님 건강에 따라 받을 수 있는 돌봄 지원은 이보다 훨씬 커요. 요양보호사가 집으로 오는 비용은 나라가 85%를 내요.</p></div>
 <div class="foot"><p class="tiny">각 지원금의 근거 자료 기준이에요. 실제로 받을 수 있는지와 금액은 나이, 거주 기간, 소득에 따라 달라져요. <button type="button" data-go="home">지역 바꾸기</button></p></div></main>
@@ -212,8 +213,8 @@ ${share ? '<button class="sh" type="button" data-share>공유</button>' : "<span
       const y = $("y"); y.value = S.yt || "";
       const paint = () => {
         S.yt = y.value; S.by = readYear(S.yt); save();
-        $("yh").textContent = S.by ? `${S.by}년생, 올해 만 ${Y() - S.by}세예요.` : S.yt.replace(/\D/g, "").length > 3 ? "1950처럼 태어난 해만 적어 주세요." : "";
-        const lo = local();
+        const lo = local(), now = lo.filter(o => o.j.t === "now").length;
+        $("yh").innerHTML = S.by ? `${S.by}년생, 올해 만 ${Y() - S.by}세예요.<br>지금 받을 수 있는 지원금이 <b>${now}가지</b>예요.` : S.yt.replace(/\D/g, "").length > 3 ? "1950처럼 태어난 해만 적어 주세요." : "";
         $("n").innerHTML = `<span class="pen">${lo.length}가지</span> 있어요`;
         $("lists").innerHTML = lo.map(o => {
           const r = o.r, k = "r" + o.i, u = unk(r);

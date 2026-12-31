@@ -129,3 +129,12 @@ input[type=checkbox]{width:24px;height:24px;margin:0;accent-color:var(--ink)}
 .sheet .join{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--sun);color:var(--ink)}
 .sheet .cta{margin-top:16px}
 @keyframes up{from{transform:translateY(40px);opacity:0}}@keyframes fade{from{opacity:0}}
+
+/* 지원금 화면: 태어난 해 입력이 주인공 */
+.yr{display:block;margin-top:22px;padding:22px 20px 20px;border-radius:18px;background:var(--ink);color:#fff}
+.yr label{display:block;font-size:22px;line-height:1.35;letter-spacing:-.02em;font-weight:700}
+.yr .small{margin-top:4px;color:#d9d5cb}
+.yr .box{display:block;width:100%;height:68px;margin:16px 0 0;padding:0 18px;border:0;border-radius:14px;background:#fff;color:var(--ink);font-size:30px;font-weight:700;letter-spacing:.02em;text-align:center}
+.yr .box::placeholder{font-size:22px;font-weight:400;letter-spacing:0;color:#a39d90}
+.yr .box:focus{outline:3px solid var(--lime);outline-offset:0}
+.yr .yh{margin-top:12px;font-size:17px;line-height:1.5;text-align:center}.yr .yh:empty{display:none}.yr .yh b{font-weight:700;color:var(--lime)}
