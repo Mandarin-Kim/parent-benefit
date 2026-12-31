@@ -59,6 +59,11 @@
     get(k) { try { return JSON.parse(sessionStorage.getItem(k)); } catch (e) { return null; } },
     set(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 저장이 막힌 환경은 메모리로만 */ } }
   };
+  const keep = {
+    get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 저장이 막힌 환경 */ } },
+    del(k) { try { localStorage.removeItem(k); } catch (e) { /* 저장이 막힌 환경 */ } }
+  };
   const q0 = new URLSearchParams(location.search);
   let ENTRY = {
     uid: pick(q0.get(CFG.UID_PARAM), /^[\w\-.:]{1,64}$/), ts: pick(q0.get("ts"), /^\d{10,13}$/), sig: pick(q0.get("sig"), /^[a-f0-9]{64}$/i),
@@ -80,7 +85,8 @@
   const post = (body, keep) => fetch(CFG.ENDPOINT, { method: "POST", body: JSON.stringify(body), redirect: "follow", credentials: "omit", referrerPolicy: "no-referrer", keepalive: !!keep }).then(r => r.json());
   const meta = () => ({ sid, cid: CFG.CONTENT_ID, kw: ENTRY.kw, src: ENTRY.src, med: ENTRY.med, cam: ENTRY.cam, ref: ENTRY.ref });
   const hello = () => helloP || (helloP = post(Object.assign({ t: "hello", uid: ENTRY.uid, ts: ENTRY.ts, sig: ENTRY.sig }, meta())).then(d => {
-    if (!d || !d.ok) { helloP = null; if (d && d.closed && !rejected) { rejected = true; show(); } return; } // 서버가 회원으로 인정하지 않으면 가입 화면으로
+    if (!d || !d.ok) { helloP = null; return; }
+    if (d.closed && !d.verified) rejected = true; // 서버가 회원 서명을 확인하지 못하면 비회원으로 본다
     token = d.token;
   }, () => { helloP = null; }));
   const flush = keep => {
@@ -164,13 +170,6 @@ ${share ? '<button class="sh" type="button" data-share>공유</button>' : "<span
     facility: "매달 나가는 비용을 줄일 수 있는 지원부터 보세요."
   };
   const V = {
-    // 회원이 아닐 때: 카카오 가입 먼저
-    gate() {
-      document.body.className = "sun";
-      app.innerHTML = top(0, false, false) + `<main class="intro">${HERO}</main>
-<div class="dock"><p class="tiny hint">라이프캐치 회원만 볼 수 있어요. 가입은 10초면 돼요.</p><a class="cta" data-join href="${E(CFG.SIGNUP_URL)}">카카오로 가입하고 지원금 보기</a></div>`;
-      page("signup_gate", "");
-    },
     // 기: 공감하고, 사는 곳을 고르는 것으로 바로 시작한다
     home() {
       document.body.className = "sun";
@@ -265,31 +264,18 @@ ${c.benefits.map(b => `<article class="card"><div class="row"><span class="chip"
       if (S.sent.indexOf(key) < 0) { S.sent.push(key); save(); track("result", rec.n, "care", rec); }
       page("care", c.stage.key);
     },
-    // 결: 지원금 안내 받기
+    // 결: 지원금 안내 받기. 버튼을 누르면 아래에서 동의 창이 올라온다
     goal() {
       const all = items(), on = it => S.picks.indexOf(it.k) > -1 || S.seen.indexOf(it.k) > -1, mine = all.filter(on), list = mine.concat(all.filter(it => !on(it)));
       app.innerHTML = top(0, false) + `<main><p class="chip brand">라이프캐치 돌봄</p><h1 tabindex="-1" style="margin-top:12px">신청 방법,<br>정리해서 보내드릴게요</h1>
 <p class="lead">${mine.length ? "관심 있게 보신 지원금을 먼저 골라 두었어요. 더 고르셔도 돼요." : "필요한 것만 남겨 주세요."}</p>
-<div class="pick" id="its">${list.map(it => `<label><input type="checkbox" data-it="${E(it.t)}"${!mine.length || on(it) ? " checked" : ""}><span>${E(it.t)}<small>${E(it.a)}</small></span></label>`).join("")}</div>
-<div class="agree"><label><input type="checkbox" id="mk"><span><b>부모님 요양 혜택·지원 안내 받기</b></span></label>
-<p class="tiny d">라이프캐치가 보내는 혜택·서비스 안내(광고성 정보)를 받는 데 동의해요. 전에 수신을 거부하셨어도 이 동의로 수신 동의로 바뀌어요.</p>
-<details><summary>내용 보기</summary><table><tr><th>목적</th><td>고른 지원금의 신청 정보, 부모님 요양 혜택·지원과 라이프캐치 돌봄 서비스 안내</td></tr><tr><th>항목</th><td>회원 식별정보, 부모님 거주 지역, 함께 거주 여부, 건강 상태, 고른 지원금</td></tr><tr><th>방법</th><td>앱 알림, 문자, 카카오 알림톡</td></tr><tr><th>보유</th><td>동의를 거둘 때까지</td></tr></table><p class="tiny">동의하지 않아도 지원금 목록은 계속 볼 수 있어요. 다만 안내는 보내드릴 수 없어요. 앱 설정에서 언제든 다시 거부할 수 있어요.</p></details></div>
-<p class="tiny" style="margin-top:14px"><button type="button" class="lk" data-privacy>개인정보 처리방침 보기</button></p></main>
-<div class="dock"><p class="tiny hint" id="gh" aria-live="polite"></p><button class="cta" type="button" id="gs" disabled>지원금 안내 받기</button><button class="txt" type="button" data-share>공유하기</button></div>`;
+<div class="pick" id="its">${list.map(it => `<label><input type="checkbox" data-it="${E(it.t)}"${!mine.length || on(it) ? " checked" : ""}><span>${E(it.t)}<small>${E(it.a)}</small></span></label>`).join("")}</div></main>
+<div class="dock"><p class="tiny hint" id="gh" aria-live="polite"></p><button class="cta" type="button" id="gs">지원금 안내 받기</button><button class="txt" type="button" data-share>공유하기</button></div>`;
       const gs = $("gs"), picked = () => [...app.querySelectorAll("[data-it]:checked")].map(c => c.dataset.it);
-      const check = () => { const n = picked().length, ok = $("mk").checked; gs.disabled = !(n && ok); $("gh").textContent = !n ? "안내받을 지원금을 하나 이상 골라 주세요." : !ok ? "안내를 받으려면 위 항목에 동의해 주세요." : ""; };
+      const check = () => { const n = picked().length; gs.disabled = !n; $("gh").textContent = n ? "" : "안내받을 지원금을 하나 이상 골라 주세요."; };
       $("its").addEventListener("change", e => { track("select", (e.target.checked ? "선택 " : "해제 ") + e.target.dataset.it); check(); });
-      $("mk").addEventListener("change", e => { track("consent", e.target.checked ? "광고수신 동의" : "광고수신 해제"); check(); });
+      gs.addEventListener("click", () => { if (!gs.disabled) consent(picked()); });
       check();
-      gs.addEventListener("click", () => {
-        if (gs.disabled) return;
-        gs.disabled = true; gs.textContent = "보내는 중이에요";
-        const list2 = picked(), body = Object.assign({ t: "lead", mk: true, cv: CFG.CONSENT_VERSION, items: list2.join(", ").slice(0, 600), d: record(true) }, meta());
-        const done = () => { track("cta", list2.length + "건"); S.last = list2; save(); go("done"); };
-        const fail = () => { gs.disabled = false; gs.textContent = "지원금 안내 받기"; toast("보내지 못했어요. 잠시 뒤 다시 눌러 주세요."); };
-        if (!CFG.ENDPOINT) { console.debug("[기록 미연결] 신청", body); done(); return; }
-        hello().then(() => { if (!token) throw new Error("token"); body.token = token; return post(body); }).then(d => { if (d && d.ok) done(); else fail(); }).catch(fail);
-      });
       page("goal", nm(P[S.reg]));
     },
     done() {
@@ -301,20 +287,75 @@ ${(S.last || []).length ? `<ol class="list">${S.last.map(t => `<li>${E(t)}</li>`
       page("done", "");
     }
   };
+  /* ───────── 동의 창 (아래에서 올라오는 창) ─────────
+   * 회원: 동의하면 바로 신청된다.
+   * 비회원: 동의를 먼저 남기고 카카오 가입으로 보낸다. 가입하고 회원 링크로 돌아오면 자동으로 신청된다.
+   * 이 동의는 카카오 가입 때 받는 수신 동의와 따로 기록한다.
+   */
+  const leadBody = list => Object.assign({ t: "lead", mk: true, cv: CFG.CONSENT_VERSION, items: list.join(", ").slice(0, 600), d: record(true) }, meta());
+  const sendLead = (body, keepalive) => CFG.ENDPOINT
+    ? hello().then(() => { if (!token) throw new Error("token"); body.token = token; return post(body, keepalive); }).then(d => { if (!d || !d.ok) throw new Error("rejected"); })
+    : Promise.resolve(console.debug("[기록 미연결] 신청", body));
+  const closeSheet = why => { const o = $("sheet"); if (!o) return; o.remove(); document.body.style.overflow = ""; if (why) track("consent", why); };
+  const consent = list => {
+    const mem = isMember(), d = document.createElement("div");
+    d.id = "sheet"; d.className = "sheet";
+    d.innerHTML = `<div class="bg" data-close></div><section role="dialog" aria-modal="true" aria-labelledby="sht"><h2 id="sht" tabindex="-1">부모님 요양 혜택·지원 안내 받기</h2>
+<p class="small">고르신 지원금 ${list.length}개의 신청 방법과 함께, 라이프캐치가 보내는 부모님 요양 혜택·지원 안내(광고성 정보)를 받는 데 동의해요.</p>
+<table><tr><th>목적</th><td>고른 지원금의 신청 정보, 부모님 요양 혜택·지원과 라이프캐치 돌봄 서비스 안내</td></tr><tr><th>항목</th><td>회원 식별정보, 부모님 거주 지역, 함께 거주 여부, 건강 상태, 고른 지원금</td></tr><tr><th>방법</th><td>앱 알림, 문자, 카카오 알림톡</td></tr><tr><th>보유</th><td>동의를 거둘 때까지</td></tr></table>
+<p class="tiny">전에 수신을 거부하셨어도 이 동의로 수신 동의로 바뀌어요. 동의하지 않아도 지원금 목록은 계속 볼 수 있어요. 앱 설정에서 언제든 다시 거부할 수 있어요. <button type="button" class="lk" data-privacy>개인정보 처리방침 보기</button></p>
+${mem ? "" : '<p class="small join">안내는 라이프캐치 회원에게 보내드려요. 카카오로 10초면 가입돼요.</p>'}
+<button class="cta" type="button" data-ok>${mem ? "동의하고 안내 받기" : "동의하고 카카오로 가입하기"}</button><button class="txt" type="button" data-close>다음에 할게요</button></section>`;
+    document.body.append(d); document.body.style.overflow = "hidden";
+    $("sht").focus({ preventScroll: true });
+    track("consent", "동의창 열림");
+    d.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet("동의창 닫음"); });
+    d.addEventListener("click", e => {
+      const t = e.target.closest("[data-close],[data-ok],[data-privacy]"); if (!t) return;
+      if ("close" in t.dataset) return closeSheet("동의창 닫음");
+      if ("privacy" in t.dataset) return void window.open(CFG.PRIVACY_URL, "_blank", "noopener,noreferrer");
+      if (t.disabled) return;
+      t.disabled = true; t.textContent = "보내는 중이에요";
+      track("consent", mem ? "광고수신 동의" : "광고수신 동의(가입 전)");
+      const body = leadBody(list);
+      if (mem) {
+        sendLead(body).then(() => { track("cta", list.length + "건"); S.last = list; save(); closeSheet(); go("done"); },
+          () => { t.disabled = false; t.textContent = "동의하고 안내 받기"; toast("보내지 못했어요. 잠시 뒤 다시 눌러 주세요."); });
+        return;
+      }
+      // 비회원: 동의를 남기고, 고른 내용을 맡겨 둔 뒤 가입으로 보낸다
+      keep.set("lc_pending", { at: Date.now(), sid, list, S: { reg: S.reg, live: S.live, health: S.health, by: S.by, yt: S.yt, picks: S.picks, seen: S.seen } });
+      track("signup", "안내 신청 " + list.length + "건");
+      const leave = () => { flush(true); location.href = CFG.SIGNUP_URL + (CFG.SIGNUP_URL.indexOf("?") < 0 ? "?" : "&") + "from=parent_benefit&sid=" + encodeURIComponent(sid); };
+      sendLead(body, true).then(leave, leave);
+    });
+  };
+  // 가입을 마치고 회원 링크로 돌아왔을 때: 맡겨 둔 신청을 이어서 보낸다
+  const resume = () => {
+    const p = keep.get("lc_pending");
+    if (!p || !ENTRY.uid) return;
+    keep.del("lc_pending");
+    if (Date.now() - p.at > 864e5 || !P[p.S.reg] || !Array.isArray(p.list) || !p.list.length) return;
+    Object.assign(S, p.S); S.last = p.list.map(String).slice(0, 30); save();
+    const body = leadBody(S.last); body.prev = String(p.sid || "").slice(0, 64);
+    track("cta", S.last.length + "건(가입 후)");
+    setTimeout(() => sendLead(body, true).catch(() => {}), 9000); // 서버가 너무 빠른 신청은 기계로 보기 때문에 잠깐 뒤에 보낸다
+    history.replaceState(null, "", location.pathname + location.search + "#done");
+  };
+
   const dock = () => { const b = $("go"), n = S.picks.length; if (b) b.textContent = n ? `담은 ${n}개 지원금 안내 받기` : "지원금 안내 받기"; };
 
   /* ───────── 길 찾기 ───────── */
   const route = () => location.hash.slice(1);
-  const isMember = () => !CFG.REQUIRE_MEMBER || (!!ENTRY.uid && !rejected);
+  const isMember = () => !!ENTRY.uid && !rejected; // 회원 링크로 들어온 사람. 비회원도 끝까지 볼 수 있고, 안내 신청 때만 가입한다
   let depth = 0;
   const go = h => { depth++; location.hash = h === "home" ? "" : h; };
   const NEED = { find: 0, res: 0, s2: 0, s3: 1, care: 2, goal: 2, done: 2 }; // 그 화면을 보려면 먼저 골라야 하는 것
   const UP = { res: "", s2: "res", s3: "s2", care: "res", goal: "care" };
   function show() {
     const h = route(); let m;
-    document.body.className = "";
-    if (!isMember()) V.gate();
-    else if ((m = h.match(/^s1-(\d+)$/)) && D[SIDO[m[1]]]) V.sub(+m[1]);
+    document.body.className = ""; closeSheet();
+    if ((m = h.match(/^s1-(\d+)$/)) && D[SIDO[m[1]]]) V.sub(+m[1]);
     else if (!(h in NEED)) V.home();
     else if (S.reg == null || !P[S.reg]) return location.replace("#");
     else if (NEED[h] >= 1 && !S.live) return location.replace("#s2");
@@ -331,7 +372,6 @@ ${(S.last || []).length ? `<ol class="list">${S.last.map(t => `<li>${E(t)}</li>`
     if ("back" in d) { if (depth > 0) { depth--; history.back(); } else location.hash = UP[route().replace(/^s1-\d+$/, "")] || ""; }
     else if (d.go) go(d.go);
     else if ("share" in d) share();
-    else if ("privacy" in d) window.open(CFG.PRIVACY_URL, "_blank", "noopener,noreferrer");
     else if (d.sido) { const a = SIDO[d.sido]; if (D[a]) go("s1-" + d.sido); else choose(P.findIndex(p => p.a === a)); }
     else if (d.reg) choose(+d.reg);
     else if (d.ans) { const [k, v] = d.ans.split(":"); S[k] = v; save(); track("answer", v, "q_" + k); go(k === "live" ? "s3" : "care"); }
@@ -345,5 +385,6 @@ ${(S.last || []).length ? `<ol class="list">${S.last.map(t => `<li>${E(t)}</li>`
   function choose(i) { if (!P[i]) return; if (S.reg !== i) { S.picks = []; S.seen = []; } S.reg = i; save(); track("answer", nm(P[i]), "region"); go("find"); }
 
   if (CFG.ENDPOINT) hello();
+  resume();
   show();
 })();

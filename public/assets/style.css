@@ -119,3 +119,13 @@ input[type=checkbox]{width:24px;height:24px;margin:0;accent-color:var(--ink)}
 .chip.brand{background:var(--ink);color:#fff}
 .lk{padding:0;border:0;background:none;font-size:13px;color:var(--sub);text-decoration:underline;text-underline-offset:3px}
 .chip{width:fit-content}
+
+/* 동의 창: 아래에서 올라온다 */
+.sheet{position:fixed;inset:0;z-index:8;display:flex;align-items:flex-end;justify-content:center}
+.sheet .bg{position:absolute;inset:0;background:rgba(0,0,0,.45);animation:fade .2s}
+.sheet section{position:relative;width:100%;max-width:520px;max-height:88vh;overflow-y:auto;padding:26px 22px calc(14px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;background:var(--card);animation:up .26s ease-out}
+.sheet h2{margin:0 0 8px}.sheet h2:focus{outline:none}
+.sheet table{width:100%;margin:14px 0 10px;border-collapse:collapse;font-size:15px}.sheet th,.sheet td{padding:8px 0;border-top:1px solid var(--line);text-align:left;vertical-align:top;font-weight:400}.sheet th{width:48px;color:var(--sub)}
+.sheet .join{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--sun);color:var(--ink)}
+.sheet .cta{margin-top:16px}
+@keyframes up{from{transform:translateY(40px);opacity:0}}@keyframes fade{from{opacity:0}}
