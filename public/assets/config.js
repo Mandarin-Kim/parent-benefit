@@ -13,7 +13,7 @@ window.LC_CONFIG = {
 
   // 라이프캐치 카카오 회원가입 주소. 뒤에 from=parent_benefit&sid=(방문 식별값)이 자동으로 붙습니다.
   // 가입을 마치면 회원 링크(uid)를 붙여 이 콘텐츠로 돌려보내야 신청이 이어집니다.
-  SIGNUP_URL: "https://go.lifecatch.co.kr/",
+  SIGNUP_URL: "https://lifecatch.co.kr/login",
 
   // 공유할 때 쓰는 이 콘텐츠의 주소. 비워두면 지금 열린 주소를 씁니다.
   SHARE_URL: "",
